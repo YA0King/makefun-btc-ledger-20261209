@@ -29,7 +29,24 @@ Practice window (Dec 1–4, make.fun data), exact integer ledger per
 `RULES.txt`: **score 1.0575, final 1.0842 BTC, worst drawdown 2.46%,
 3 trades.** Across six windows (practice plus five further 72-hour windows
 of real 15-minute prices) the mean score is 1.0039 (worst 0.9779), with a
-trade in every window. Details in [STRATEGY.md](STRATEGY.md).
+trade in every window. This version is v8_safe: six pure-safety fixes on
+top of v8 (see below) with byte-identical decisions on all six windows,
+so the scores above are unchanged. Details in [STRATEGY.md](STRATEGY.md).
+
+## Safety hardening (v8_safe)
+
+Six pure-safety fixes on top of v8 that change no decision on any complete
+feed (verified: byte-identical decision logs on all six backtest windows):
+reject `op <= 0` (a zero open used to crash the buy fill with
+ZeroDivisionError and fail the whole run); no environment-variable reads
+(a bad value such as `GUARD=abc` crashed the bot at import); timestamps
+coerced with `int()` (a float/str timestamp used to hold every line, zero
+trades); the per-line body wrapped in try/except (one bad line answers
+hold instead of exiting early); a pending order is cleared unconditionally
+when the asset's next line arrives (a missing candle cannot wedge it
+forever); and the FORCE_STEP eligibility floor is checked before the
+exited/re-entry split (a guard exit with zero filled trades can still buy
+a scout at step 228).
 
 ## Run it
 
